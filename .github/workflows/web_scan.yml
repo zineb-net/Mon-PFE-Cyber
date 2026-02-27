@@ -1,0 +1,23 @@
+name: "Moteur de Scan Web"
+
+on:
+  repository_dispatch:
+    types: [web_scan_event] # Doit être identique au nom dans main.py
+
+jobs:
+  execute-scanners:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout du code
+        uses: actions/checkout@v4
+
+      - name: 2. Lancement de Nuclei
+        uses: projectdiscovery/nuclei-action@main
+        with:
+          target: ${{ github.event.client_payload.url }}
+
+      - name: 3. Lancement d'OWASP ZAP
+        uses: owasp/zap-action@master
+        with:
+          target: ${{ github.event.client_payload.url }}
+          cmd_options: '-a' # Scan actif pour trouver plus de failles
